@@ -117,7 +117,8 @@ with tempfile.TemporaryDirectory() as folder, sqlite3.connect(':memory:') as db:
     assert compare(db, 'Москва (Домодедово)', [2025,2026], '1-9')['selected']['diff'] == -1700000
     missing = compare(db, 'Улан-Удэ (Байкал)', [2025,2026], '')
     assert not missing['options'] and missing['selected'] is None
-    assert 'без изменений 3142' in import_records(db, observations)
+    assert compare(db, 'Сургут', [2024, 2025], '1-12')['selected']['diff'] == -6500
+    assert 'без изменений 3143' in import_records(db, observations)
     rows = list(csv.reader(io.StringIO(observations.read_text(encoding='utf-8-sig')), delimiter=';'))
     changed_rows = [row[:] for row in rows]
     changed_rows[1][5] = str(int(changed_rows[1][5]) + 1)
