@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Матрица и источники · Аэропоток</title><link rel="stylesheet" href="style.css"><script defer src="coverage.js"></script></head>
+<body><header class="top"><div class="wrap nav"><a class="brand" href="index.html">✈ Аэропоток</a><nav><a href="index.html">Сравнение</a><a href="map.html">Карта</a><a href="#sources">Источники</a></nav></div></header>
+<main class="wrap"><div class="intro"><div><h1>Доступность данных</h1><p>Помесячные публикации по аэропортам России</p></div></div>
+<div class="panel mapFilters"><label>Аэропорты<select id="airport"></select></label><label>Базовый год<select id="base"></select></label><label>Сравниваемый год<select id="target"></select></label></div><p id="status" role="status"></p>
+<section class="panel rating"><h2>Помесячное покрытие</h2><p class="coverage-key"><span class="sq yes">✓</span> Есть значение <span class="sq no">−</span> Нет в наборе</p>
+<p>Для каждого аэропорта показаны две строки — по одной на год. Число под месяцем показывает, у скольких аэропортов есть значения за оба года.</p>
+<div class="scroll"><table id="grid" aria-label="Публикации по месяцам"></table></div><h3>Опубликованные итоги за период</h3><p id="intervals"></p></section>
+<section class="panel method" id="sources"><h2>Источники данных</h2><p>Срез на 28 ноября 2026 года. Раскройте аэропорт, чтобы сверить значение, период и исходную публикацию.</p><div id="references"></div></section></main></body></html>
