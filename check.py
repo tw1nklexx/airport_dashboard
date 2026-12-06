@@ -249,7 +249,7 @@ with sqlite3.connect(':memory:') as db:
         for year in atlas['years']:
             assert set(atlas['monthly'][airport['name']][year]) == set(range(1,13))
         assert 0 <= airport['xy'][0] <= 1000 and 0 <= airport['xy'][1] <= 400
-    assert {r['code']:int(r['departures']) for r in atlas['flights']} == {'KJA':20120,'SGC':11317,'HTA':5830}
+    assert 'flights' not in atlas
     db.execute("""UPDATE observation SET precision='более тыс.', passengers=233000,
         url='https://example.org/month'
         WHERE airport='Владивосток (Кневичи)' AND year=2021 AND start=1 AND end=1""")

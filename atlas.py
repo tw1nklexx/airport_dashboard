@@ -1,4 +1,3 @@
-import csv
 import json
 from pathlib import Path
 
@@ -18,9 +17,7 @@ def atlas_data(db):
         {year for year, values in series.items() if len(values) == 12}
         for series in monthly.values()
     )))
-    with (DATA / 'departures.csv').open(encoding='utf-8') as stream:
-        flights = list(csv.DictReader(stream, delimiter=';'))
-    return dict(airports=AIRPORTS, years=full_years, flights=flights,
+    return dict(airports=AIRPORTS, years=full_years,
                 monthly={name: {year: values[year] for year in full_years}
                          for name, values in monthly.items()})
 

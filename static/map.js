@@ -12,13 +12,12 @@ function valueLabel(row){
   const prefix=row.precision.includes('более')?'более ':row.precision!=='чел.'?'≈ ':'';
   return prefix+format.format(row.value);
 }
-function resetLayer(){
-  const flights=el('layer').value==='flights';
-  const years=flights?[...new Set(atlas.flights.map(r=>r.year))]:atlas.years;
+function resetFilters(){
+  const years=atlas.years;
   select('year',years.map(y=>[y,y]).reverse());
   el('year').disabled=!years.length;
   const periods=[[0,'Весь год']];
-  if(!flights)months.forEach((name,i)=>periods.push([i+1,name]));
+  months.forEach((name,i)=>periods.push([i+1,name]));
   select('periodSelect',periods);el('periodSelect').disabled=!years.length;render();
 }
 const camera={x:500,y:200,zoom:1};
@@ -99,13 +98,9 @@ function drawPin(row,max,show){
   el('pins').append(point);
 }
 function render(){
-  const flights=el('layer').value==='flights',year=el('year').value,month=+el('periodSelect').value;
-  const unit=flights?'Вылеты':'Пассажиры';
+  const year=el('year').value,month=+el('periodSelect').value;
+  const unit='Пассажиры';
   const rows=atlas.airports.map(a=>{
-    if(flights){
-      const r=atlas.flights.find(f=>f.code===a.code&&f.year===year);
-      return {...a,value:r?+r.departures:null,precision:'чел.',urls:r?[r.source_url]:[]};
-    }
     const values=atlas.monthly[a.name]?.[year];
     const points=values?(month?[values[month]]:Object.values(values)):[];
     const precision=points.some(p=>p.precision.includes('более'))?'более':
@@ -114,9 +109,9 @@ function render(){
       urls:[...new Set(points.map(p=>p.url).filter(Boolean))]};
   }).sort((a,b)=>(b.value??-1)-(a.value??-1));
   const max=Math.max(0,...rows.map(r=>r.value??0));
-  el('unit').textContent=unit;el('heading').textContent=(flights?'Самолётовылеты':'Пассажиропоток')+' · '+(year?(month?months[month-1]+' ':'')+year:'нет полного периода');
-  el('scope').textContent=year?'Данные опубликованы для '+rows.filter(r=>r.value!==null).length+' из '+rows.length+' аэропортов'+(flights?' · вылеты за весь год':month?'':' · сумма 12 месяцев'):
-    'Нет полного года для выбранного слоя. Выберите другой показатель или дополните набор данных.';
+  el('unit').textContent=unit;el('heading').textContent='Пассажиропоток · '+(year?(month?months[month-1]+' ':'')+year:'нет полного периода');
+  el('scope').textContent=year?'Данные опубликованы для '+rows.filter(r=>r.value!==null).length+' из '+rows.length+' аэропортов'+(month?'':' · сумма 12 месяцев'):
+    'Нет полного года. Дополните набор данных.';
   el('pins').replaceChildren();el('cities').replaceChildren();el('mapRows').replaceChildren();el('readout').textContent='Выберите точку на карте или название в таблице.';
   rows.forEach(r=>{
     const show=r.value===null?'Нет данных':valueLabel(r)+' · '+unit.toLowerCase();
@@ -138,8 +133,8 @@ function render(){
 }
 async function init(){
   try{
-    const response=await fetch('/api/atlas');if(!response.ok)throw Error();atlas=await response.json();enableMapNavigation();resetLayer();
-    el('layer').onchange=resetLayer;el('year').onchange=render;el('periodSelect').onchange=render;
+    const response=await fetch('/api/atlas');if(!response.ok)throw Error();atlas=await response.json();enableMapNavigation();resetFilters();
+    el('year').onchange=render;el('periodSelect').onchange=render;
   }catch{el('scope').textContent='Не удалось загрузить карту. Обновите страницу.';}
 }
 init();
